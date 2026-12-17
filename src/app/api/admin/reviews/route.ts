@@ -37,14 +37,14 @@ export async function GET(req: Request) {
       ...(search
         ? {
             OR: [
-              { reviewerName: { contains: search, mode: "insensitive" as const } },
-              { ceremony: { contains: search, mode: "insensitive" as const } },
-              { city: { contains: search, mode: "insensitive" as const } },
-              { comment: { contains: search, mode: "insensitive" as const } },
+              { reviewerName: { contains: search } },
+              { ceremony: { contains: search } },
+              { city: { contains: search } },
+              { comment: { contains: search } },
               {
                 panda: {
                   is: {
-                    name: { contains: search, mode: "insensitive" as const },
+                    name: { contains: search },
                   },
                 },
               },

@@ -1,4 +1,4 @@
-// Panda Bhaina — PostgreSQL Prisma Schema
+// Panda Bhaina — MySQL Prisma Schema
 // Unified User table for END_USER, PANDA, and ADMIN with Int autoincrement id + uuid.
 
 generator client {
@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -64,9 +64,9 @@ model PandaProfile {
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   slug            String   @unique
   experienceYears Int      @default(0)
-  languageIds     Int[]    @default([])
-  serviceIds      Int[]    @default([])
-  bio             String?
+  languageIds     Json
+  serviceIds      Json
+  bio             String?  @db.Text
   imageUrl        String?
   activeStatus    Int      @default(1)
   createdAt       DateTime @default(now())
@@ -84,7 +84,7 @@ model BookingRequest {
   slotId        Int?
   slot          BookingSlotMaster? @relation(fields: [slotId], references: [id], onDelete: SetNull)
   slotLabel     String?
-  notes         String?
+  notes         String?       @db.Text
   status        BookingStatus @default(PENDING)
   devoteeId     Int?
   devotee       User?         @relation("DevoteeBookings", fields: [devoteeId], references: [id], onDelete: SetNull)
@@ -106,7 +106,7 @@ model PandaReview {
   ceremony     String
   city         String
   rating       Int          @default(5)
-  comment      String
+  comment      String       @db.Text
   status       ReviewStatus @default(PENDING)
   activeStatus Int          @default(1)
   createdAt    DateTime @default(now())
@@ -116,9 +116,9 @@ model ContactInquiry {
   id          Int      @id @default(autoincrement())
   uuid        String   @unique @default(uuid())
   name        String
-  contactInfo String
-  message     String
-  status      String   @default("NEW")
+  contactInfo  String
+  message      String   @db.Text
+  status       String   @default("NEW")
   activeStatus Int     @default(1)
   createdAt   DateTime @default(now())
 }
@@ -128,7 +128,7 @@ model CeremonyCategoryMaster {
   uuid         String           @unique @default(uuid())
   name         String           @unique
   slug         String           @unique
-  description  String?
+  description  String?          @db.Text
   displayOrder Int              @default(0)
   isActive     Boolean          @default(true)
   activeStatus Int              @default(1)
@@ -142,8 +142,8 @@ model CeremonyMaster {
   uuid              String                  @unique @default(uuid())
   name              String                  @unique
   slug              String                  @unique
-  description       String?
-  samagriList       String[]                @default([])
+  description       String?                 @db.Text
+  samagriList       Json
   suggestedDakshina Int?
   categoryId        Int?
   category          CeremonyCategoryMaster? @relation(fields: [categoryId], references: [id], onDelete: SetNull)

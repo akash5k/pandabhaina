@@ -45,14 +45,14 @@ export async function GET(req: Request) {
         ? {
             OR: [
               {
-                devoteeName: { contains: search, mode: "insensitive" as const },
+                devoteeName: { contains: search },
               },
-              { ceremony: { contains: search, mode: "insensitive" as const } },
-              { city: { contains: search, mode: "insensitive" as const } },
+              { ceremony: { contains: search } },
+              { city: { contains: search } },
               {
                 panda: {
                   is: {
-                    name: { contains: search, mode: "insensitive" as const },
+                    name: { contains: search },
                   },
                 },
               },

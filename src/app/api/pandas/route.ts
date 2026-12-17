@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getMasterNameMaps, resolveMasterNames } from "@/lib/panda-masters";
+import {
+  getMasterNameMaps,
+  parseNumberIdArray,
+  resolveMasterNames,
+} from "@/lib/panda-masters";
 import { prisma } from "@/lib/prisma";
 import { getPandaRatingMap } from "@/lib/reviews";
 
@@ -65,15 +69,6 @@ export async function GET(req: Request) {
           pandaProfile: {
             is: {
               activeStatus: 1,
-              ...(ceremonyId !== null
-                ? { serviceIds: { has: ceremonyId } }
-                : {}),
-              ...(categoryCeremonyIds !== null
-                ? { serviceIds: { hasSome: categoryCeremonyIds } }
-                : {}),
-              ...(languageId !== null
-                ? { languageIds: { has: languageId } }
-                : {}),
             },
           },
         },
@@ -99,8 +94,27 @@ export async function GET(req: Request) {
       getMasterNameMaps(),
     ]);
 
-    const ratingMap = await getPandaRatingMap(pandas.map((p) => p.id));
-    const enriched = pandas.map((p) => {
+    const filteredPandas = pandas.filter((p) => {
+      if (!p.pandaProfile) return false;
+      const pServices = parseNumberIdArray(p.pandaProfile.serviceIds);
+      const pLanguages = parseNumberIdArray(p.pandaProfile.languageIds);
+      if (ceremonyId !== null && !pServices.includes(ceremonyId)) {
+        return false;
+      }
+      if (
+        categoryCeremonyIds !== null &&
+        !categoryCeremonyIds.some((id) => pServices.includes(id))
+      ) {
+        return false;
+      }
+      if (languageId !== null && !pLanguages.includes(languageId)) {
+        return false;
+      }
+      return true;
+    });
+
+    const ratingMap = await getPandaRatingMap(filteredPandas.map((p) => p.id));
+    const enriched = filteredPandas.map((p) => {
       const stats = ratingMap.get(p.id) ?? { rating: 0, reviewCount: 0 };
       return {
         ...p,
