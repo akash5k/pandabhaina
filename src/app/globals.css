@@ -1,26 +1,117 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins), sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-headline: var(--font-playfair), Georgia, serif;
+  --font-title: var(--font-playfair), Georgia, serif;
+  --font-body: var(--font-poppins), sans-serif;
+  --font-label: var(--font-poppins), sans-serif;
+  --font-mono: var(--font-source-code), monospace;
+  --font-heading: var(--font-playfair), Georgia, serif;
+
+  /* Stitch Panda Bhaina Design Tokens */
+  --color-primary: var(--primary);
+  --color-on-primary: var(--primary-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: #B84312;
+  --color-on-primary-container: #FFFFFF;
+
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--secondary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-container: #F3E4E2;
+  --color-on-secondary-container: #4A1C1A;
+
+  --color-tertiary: #6B4C00;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FFEFD7;
+  --color-on-tertiary-container: #412D00;
+
+  --color-gold-accent: #C59B43;
+  --color-surface: #FDF9F3;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F7F3ED;
+  --color-surface-container: #F1EDE7;
+  --color-surface-container-high: #EBE8E2;
+  --color-on-surface: #2B2623;
+  --color-on-surface-variant: #58423A;
+  --color-outline: #8C7168;
+  --color-outline-variant: #E6DDD3;
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: #FDF9F3;
+  --foreground: #2B2623;
+  --card: #FFFFFF;
+  --card-foreground: #2B2623;
+  --popover: #FFFFFF;
+  --popover-foreground: #2B2623;
+  --primary: #942E00;
+  --primary-foreground: #FFFFFF;
+  --secondary: #4A1C1A;
+  --secondary-foreground: #FFFFFF;
+  --muted: #F7F3ED;
+  --muted-foreground: #58423A;
+  --accent: #FFEFD7;
+  --accent-foreground: #412D00;
+  --destructive: #BA1A1A;
+  --border: #E6DDD3;
+  --input: #E6DDD3;
+  --ring: #942E00;
+  --radius: 0.75rem;
+  --sidebar: #F7F3ED;
+  --sidebar-foreground: #2B2623;
+  --sidebar-primary: #942E00;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F1EDE7;
+  --sidebar-accent-foreground: #4A1C1A;
+  --sidebar-border: #E6DDD3;
+  --sidebar-ring: #942E00;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface text-on-surface font-body antialiased selection:bg-primary/15 selection:text-secondary;
+  }
 }

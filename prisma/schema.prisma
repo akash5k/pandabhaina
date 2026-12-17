@@ -1,0 +1,194 @@
+// Panda Bhaina — PostgreSQL Prisma Schema
+// Unified User table for END_USER, PANDA, and ADMIN with Int autoincrement id + uuid.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserType {
+  END_USER
+  PANDA
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  PENDING_REVIEW
+  INACTIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  uuid         String        @unique @default(uuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  city         String?
+  passwordSalt String
+  passwordHash String
+  userType     UserType      @default(END_USER)
+  status       AccountStatus @default(ACTIVE)
+  activeStatus Int           @default(1)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  pandaProfile    PandaProfile?
+  devoteeBookings BookingRequest[] @relation("DevoteeBookings")
+  pandaBookings   BookingRequest[] @relation("PandaBookings")
+  reviewsWritten  PandaReview[]    @relation("ReviewsWritten")
+  reviewsReceived PandaReview[]    @relation("ReviewsReceived")
+}
+
+model PandaProfile {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @default(uuid())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug            String   @unique
+  experienceYears Int      @default(0)
+  languageIds     Int[]    @default([])
+  serviceIds      Int[]    @default([])
+  bio             String?
+  imageUrl        String?
+  activeStatus    Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model BookingRequest {
+  id            Int           @id @default(autoincrement())
+  uuid          String        @unique @default(uuid())
+  devoteeName   String
+  devoteePhone  String?
+  city          String
+  ceremony      String
+  preferredDate DateTime
+  slotId        Int?
+  slot          BookingSlotMaster? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  slotLabel     String?
+  notes         String?
+  status        BookingStatus @default(PENDING)
+  devoteeId     Int?
+  devotee       User?         @relation("DevoteeBookings", fields: [devoteeId], references: [id], onDelete: SetNull)
+  pandaId       Int?
+  panda         User?         @relation("PandaBookings", fields: [pandaId], references: [id], onDelete: SetNull)
+  activeStatus  Int           @default(1)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model PandaReview {
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  pandaId      Int
+  panda        User     @relation("ReviewsReceived", fields: [pandaId], references: [id], onDelete: Cascade)
+  reviewerId   Int?
+  reviewer     User?    @relation("ReviewsWritten", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewerName String
+  ceremony     String
+  city         String
+  rating       Int          @default(5)
+  comment      String
+  status       ReviewStatus @default(PENDING)
+  activeStatus Int          @default(1)
+  createdAt    DateTime @default(now())
+}
+
+model ContactInquiry {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid())
+  name        String
+  contactInfo String
+  message     String
+  status      String   @default("NEW")
+  activeStatus Int     @default(1)
+  createdAt   DateTime @default(now())
+}
+
+model CeremonyCategoryMaster {
+  id           Int              @id @default(autoincrement())
+  uuid         String           @unique @default(uuid())
+  name         String           @unique
+  slug         String           @unique
+  description  String?
+  displayOrder Int              @default(0)
+  isActive     Boolean          @default(true)
+  activeStatus Int              @default(1)
+  ceremonies   CeremonyMaster[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model CeremonyMaster {
+  id                Int                     @id @default(autoincrement())
+  uuid              String                  @unique @default(uuid())
+  name              String                  @unique
+  slug              String                  @unique
+  description       String?
+  samagriList       String[]                @default([])
+  suggestedDakshina Int?
+  categoryId        Int?
+  category          CeremonyCategoryMaster? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  displayOrder      Int                     @default(0)
+  isActive          Boolean                 @default(true)
+  activeStatus      Int                     @default(1)
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+}
+
+model LocationMaster {
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  name         String   @unique
+  slug         String   @unique
+  district     String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  activeStatus Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BookingSlotMaster {
+  id           Int              @id @default(autoincrement())
+  uuid         String           @unique @default(uuid())
+  label        String           @unique
+  startTime    String
+  endTime      String
+  displayOrder Int              @default(0)
+  isActive     Boolean          @default(true)
+  activeStatus Int              @default(1)
+  bookings     BookingRequest[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model LanguageMaster {
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  name         String   @unique
+  slug         String   @unique
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  activeStatus Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

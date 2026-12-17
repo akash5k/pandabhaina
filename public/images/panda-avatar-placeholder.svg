@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Pujari profile avatar placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF4E7" />
+      <stop offset="100%" stop-color="#F6E2C4" />
+    </linearGradient>
+    <linearGradient id="robe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E06D1F" />
+      <stop offset="100%" stop-color="#C2510D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm temple parchment backdrop -->
+  <rect width="256" height="256" fill="url(#bg)" />
+
+  <!-- Subtle sacred arch halo -->
+  <circle cx="128" cy="116" r="78" fill="#FFF9F0" stroke="#E5B976" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.9" />
+
+  <!-- Shoulders & traditional uttariya shawl -->
+  <path d="M44 256 C48 200, 82 176, 128 176 C174 176, 208 200, 212 256 Z" fill="#FFFDF9" stroke="#D9B78E" stroke-width="2" />
+  <path d="M68 256 C76 208, 98 184, 128 180 C110 202, 104 228, 108 256 Z" fill="url(#robe)" />
+  <path d="M188 256 C180 208, 158 184, 128 180 C146 202, 152 228, 148 256 Z" fill="url(#robe)" opacity="0.9" />
+
+  <!-- Sacred rudraksha / tulsi mala -->
+  <path d="M102 184 Q128 214 154 184" fill="none" stroke="#8C4A1F" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6" />
+
+  <!-- Neck -->
+  <rect x="114" y="148" width="28" height="32" rx="12" fill="#E8B892" />
+
+  <!-- Head -->
+  <ellipse cx="128" cy="114" rx="40" ry="46" fill="#F0C49E" />
+
+  <!-- Ears -->
+  <ellipse cx="87" cy="118" rx="6" ry="11" fill="#E6B48B" />
+  <ellipse cx="169" cy="118" rx="6" ry="11" fill="#E6B48B" />
+
+  <!-- Hair / traditional shikha silhouette -->
+  <path d="M88 106 C88 74, 106 60, 128 60 C150 60, 168 74, 168 106 C164 88, 148 78, 128 78 C108 78, 92 88, 88 106 Z" fill="#3B2314" />
+
+  <!-- Sacred Vaishnava / Jagannath Tilak on forehead -->
+  <path d="M123 82 L123 100 M133 82 L133 100 M123 100 Q128 104 133 100" fill="none" stroke="#FDF8F2" stroke-width="3.2" stroke-linecap="round" />
+  <circle cx="128" cy="94" r="2.6" fill="#D9381E" />
+
+  <!-- Calm eyes & gentle smile -->
+  <circle cx="113" cy="114" r="3.2" fill="#3B2314" />
+  <circle cx="143" cy="114" r="3.2" fill="#3B2314" />
+  <path d="M107 107 Q113 104 119 107" fill="none" stroke="#3B2314" stroke-width="2" stroke-linecap="round" />
+  <path d="M137 107 Q143 104 149 107" fill="none" stroke="#3B2314" stroke-width="2" stroke-linecap="round" />
+  <path d="M118 134 Q128 142 138 134" fill="none" stroke="#8C4A1F" stroke-width="2.5" stroke-linecap="round" />
+</svg>
