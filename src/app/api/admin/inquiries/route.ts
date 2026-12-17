@@ -28,14 +28,13 @@ export async function GET(req: Request) {
       ...(search
         ? {
             OR: [
-              { name: { contains: search, mode: "insensitive" as const } },
+              { name: { contains: search } },
               {
                 contactInfo: {
                   contains: search,
-                  mode: "insensitive" as const,
                 },
               },
-              { message: { contains: search, mode: "insensitive" as const } },
+              { message: { contains: search } },
             ],
           }
         : {}),

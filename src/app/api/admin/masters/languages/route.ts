@@ -25,7 +25,7 @@ export async function GET(req: Request) {
 
     const where = search
       ? {
-          name: { contains: search, mode: "insensitive" as const },
+          name: { contains: search },
         }
       : {};
 
