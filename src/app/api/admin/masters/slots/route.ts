@@ -32,9 +32,9 @@ export async function GET(req: Request) {
     const where = search
       ? {
           OR: [
-            { label: { contains: search, mode: "insensitive" as const } },
-            { startTime: { contains: search, mode: "insensitive" as const } },
-            { endTime: { contains: search, mode: "insensitive" as const } },
+            { label: { contains: search } },
+            { startTime: { contains: search } },
+            { endTime: { contains: search } },
           ],
         }
       : {};

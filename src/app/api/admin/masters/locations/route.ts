@@ -26,8 +26,8 @@ export async function GET(req: Request) {
     const where = search
       ? {
           OR: [
-            { name: { contains: search, mode: "insensitive" as const } },
-            { district: { contains: search, mode: "insensitive" as const } },
+            { name: { contains: search } },
+            { district: { contains: search } },
           ],
         }
       : {};
