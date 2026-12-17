@@ -2,7 +2,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
 const BASE_UPLOAD_PATH = process.env.BASE_UPLOAD_PATH
-  ? path.resolve(process.cwd(), process.env.BASE_UPLOAD_PATH)
+  ? path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.BASE_UPLOAD_PATH)
   : path.resolve(process.cwd(), "public", "uploads");
 
 const FILE_TYPES = {
