@@ -22,10 +22,10 @@ export async function getMasterNameMaps(): Promise<MasterNameMaps> {
 }
 
 export function resolveMasterNames<
-  T extends { languageIds?: number[]; serviceIds?: number[] },
+  T extends { languageIds?: unknown; serviceIds?: unknown },
 >(profile: T, maps: MasterNameMaps) {
-  const languageIds = profile.languageIds ?? [];
-  const serviceIds = profile.serviceIds ?? [];
+  const languageIds = parseNumberIdArray(profile.languageIds);
+  const serviceIds = parseNumberIdArray(profile.serviceIds);
 
   return {
     ...profile,
