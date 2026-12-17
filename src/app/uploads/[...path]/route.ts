@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 
 const UPLOADS_ROOT = process.env.BASE_UPLOAD_PATH
-  ? path.resolve(process.cwd(), process.env.BASE_UPLOAD_PATH)
+  ? path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.BASE_UPLOAD_PATH)
   : path.resolve(process.cwd(), "public", "uploads");
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
