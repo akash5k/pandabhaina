@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
@@ -18,9 +18,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type RegisterRole = "END_USER" | "PANDA";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
-  const [userType, setUserType] = useState<RegisterRole>("END_USER");
+  const searchParams = useSearchParams();
+  const initialRole: RegisterRole =
+    searchParams.get("role")?.toUpperCase() === "PANDA" ? "PANDA" : "END_USER";
+  const [userType, setUserType] = useState<RegisterRole>(initialRole);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -302,5 +305,19 @@ export default function RegisterPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-surface flex items-center justify-center font-body text-on-surface-variant">
+          Loading registration...
+        </div>
+      }
+    >
+      <RegisterContent />
+    </Suspense>
   );
 }

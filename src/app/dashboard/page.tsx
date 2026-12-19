@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { signOut, useSession } from "next-auth/react";
-import { Calendar, LogOut, Search, Star } from "lucide-react";
+import { Calendar, LogOut, Search, Settings, Star } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -41,6 +43,16 @@ export default function UserDashboardPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  const [cancelTarget, setCancelTarget] = useState<DevoteeBooking | null>(null);
+
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [profName, setProfName] = useState("");
+  const [profPhone, setProfPhone] = useState("");
+  const [profCity, setProfCity] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [savingAccount, setSavingAccount] = useState(false);
 
   useEffect(() => {
     async function loadBookings() {
@@ -97,6 +109,68 @@ export default function UserDashboardPage() {
     }
   }
 
+  async function handleCancelBooking(booking: DevoteeBooking) {
+    const res = await fetch(`/api/bookings/${booking.uuid}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "CANCELLED" }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      toast.error(data.error ?? "Unable to cancel booking.");
+      return;
+    }
+    toast.success("Booking cancelled");
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.uuid === booking.uuid ? { ...b, status: "CANCELLED" } : b
+      )
+    );
+  }
+
+  async function openAccountSettings() {
+    setAccountOpen(true);
+    setCurrentPassword("");
+    setNewPassword("");
+    try {
+      const res = await fetch("/api/profile");
+      if (res.ok) {
+        const { user } = await res.json();
+        setProfName(user?.name ?? "");
+        setProfPhone(user?.phone ?? "");
+        setProfCity(user?.city ?? "");
+      }
+    } catch {
+      // Keep defaults
+    }
+  }
+
+  async function handleAccountSave(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSavingAccount(true);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: profName,
+          phone: profPhone,
+          city: profCity,
+          ...(newPassword ? { currentPassword, newPassword } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Failed to update account.");
+        return;
+      }
+      toast.success("Account updated");
+      setAccountOpen(false);
+    } finally {
+      setSavingAccount(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-surface">
       <SiteHeader />
@@ -130,6 +204,14 @@ export default function UserDashboardPage() {
                 <Search className="w-4 h-4 mr-1.5" aria-hidden="true" />
                 Find a Panda
               </Link>
+              <Button
+                variant="outline"
+                onClick={openAccountSettings}
+                className="rounded-full px-5 py-2.5 h-auto border-outline-variant text-secondary hover:bg-surface-container-low"
+              >
+                <Settings className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                Account Settings
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => signOut({ callbackUrl: "/" })}
@@ -214,6 +296,16 @@ export default function UserDashboardPage() {
                       <Badge className="w-fit rounded-full bg-tertiary-container text-on-tertiary-container border-0">
                         {b.status}
                       </Badge>
+                      {b.status === "PENDING" ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setCancelTarget(b)}
+                          className="rounded-full text-destructive hover:bg-destructive/10 h-8"
+                        >
+                          Cancel
+                        </Button>
+                      ) : null}
                       {b.status === "COMPLETED" && b.panda ? (
                         <Button
                           size="sm"
@@ -309,6 +401,113 @@ export default function UserDashboardPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={accountOpen} onOpenChange={setAccountOpen}>
+        <DialogContent className="bg-surface-container-lowest border-outline-variant">
+          <DialogHeader>
+            <DialogTitle className="font-headline text-secondary">
+              Account Settings
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAccountSave} className="flex flex-col gap-4 pt-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="acc-name">Full Name</Label>
+              <Input
+                id="acc-name"
+                required
+                value={profName}
+                onChange={(e) => setProfName(e.target.value)}
+                className="bg-surface border-outline-variant"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="acc-phone">Phone</Label>
+                <Input
+                  id="acc-phone"
+                  value={profPhone}
+                  onChange={(e) => setProfPhone(e.target.value)}
+                  className="bg-surface border-outline-variant"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="acc-city">City</Label>
+                <Input
+                  id="acc-city"
+                  value={profCity}
+                  onChange={(e) => setProfCity(e.target.value)}
+                  className="bg-surface border-outline-variant"
+                />
+              </div>
+            </div>
+            <div className="pt-2 border-t border-outline-variant flex flex-col gap-3">
+              <span className="font-label text-[12px] uppercase tracking-wider text-primary font-semibold">
+                Change Password (Optional)
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="acc-cur-pw">Current Password</Label>
+                  <Input
+                    id="acc-cur-pw"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="bg-surface border-outline-variant"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="acc-new-pw">New Password</Label>
+                  <Input
+                    id="acc-new-pw"
+                    type="password"
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="bg-surface border-outline-variant"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setAccountOpen(false)}
+                className="rounded-full"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={savingAccount}
+                className="rounded-full bg-primary text-on-primary"
+              >
+                {savingAccount ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmActionDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => {
+          if (!open) setCancelTarget(null);
+        }}
+        title="Cancel Booking Request?"
+        description={
+          cancelTarget
+            ? `Cancel your pending ${cancelTarget.ceremony} booking in ${cancelTarget.city}?`
+            : ""
+        }
+        confirmLabel="Cancel Booking"
+        variant="destructive"
+        onConfirm={async () => {
+          if (cancelTarget) {
+            await handleCancelBooking(cancelTarget);
+          }
+        }}
+      />
 
       <SiteFooter />
     </div>
