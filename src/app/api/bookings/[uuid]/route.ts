@@ -16,10 +16,7 @@ export async function PATCH(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (
-      !session?.user ||
-      (session.user.userType !== "PANDA" && session.user.userType !== "ADMIN")
-    ) {
+    if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
 
@@ -42,7 +39,17 @@ export async function PATCH(
       );
     }
 
-    if (
+    if (session.user.userType === "END_USER") {
+      if (existing.devoteeId !== Number(session.user.id)) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+      if (status !== "CANCELLED" || existing.status !== "PENDING") {
+        return NextResponse.json(
+          { error: "Only pending bookings can be cancelled." },
+          { status: 400 }
+        );
+      }
+    } else if (
       session.user.userType === "PANDA" &&
       existing.pandaId !== Number(session.user.id)
     ) {

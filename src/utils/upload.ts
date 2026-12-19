@@ -35,20 +35,13 @@ const FILE_TYPES = {
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-/**
- * Common file upload handler.
- * @param file - File object (from FormData)
- * @param relativePath - path after base folder (e.g., "pandas")
- * @param category - "image" | "document" | "excel" | "any"
- * @returns created file name if successful
- */
-export async function MoveUploadFile(
+export type UploadCategory = "image" | "document" | "excel" | "any";
+
+export async function prepareUploadFile(
   file: File,
-  relativePath: string,
-  category: "image" | "document" | "excel" | "any"
-): Promise<string> {
+  category: UploadCategory
+): Promise<{ fileName: string; buffer: Buffer; contentType: string }> {
   if (!file) throw new Error("No file provided");
-  if (!relativePath) throw new Error("Upload path is required");
 
   const allowed = FILE_TYPES[category];
   if (!allowed) throw new Error("Invalid category specified");
@@ -76,7 +69,34 @@ export async function MoveUploadFile(
     throw new Error("File size exceeds 10 MB limit.");
   }
 
-  const buffer = Buffer.from(bytes);
+  const randomNum = Math.floor(10000 + Math.random() * 90000);
+  const safeBaseName = path
+    .basename(file.name, ext)
+    .replace(/[^a-z0-9_\-]/gi, "_");
+  const fileName = `${randomNum}_${safeBaseName}${ext}`;
+
+  return {
+    fileName,
+    buffer: Buffer.from(bytes),
+    contentType: file.type,
+  };
+}
+
+/**
+ * Common file upload handler for local disk storage.
+ * @param file - File object (from FormData)
+ * @param relativePath - path after base folder (e.g., "pandas")
+ * @param category - "image" | "document" | "excel" | "any"
+ * @returns created file name if successful
+ */
+export async function MoveUploadFile(
+  file: File,
+  relativePath: string,
+  category: UploadCategory
+): Promise<string> {
+  if (!relativePath) throw new Error("Upload path is required");
+
+  const { fileName, buffer } = await prepareUploadFile(file, category);
   const uploadDir = path.resolve(BASE_UPLOAD_PATH, relativePath);
 
   if (
@@ -87,11 +107,6 @@ export async function MoveUploadFile(
   }
 
   await mkdir(uploadDir, { recursive: true });
-  const randomNum = Math.floor(10000 + Math.random() * 90000);
-  const safeBaseName = path
-    .basename(file.name, ext)
-    .replace(/[^a-z0-9_\-]/gi, "_");
-  const fileName = `${randomNum}_${safeBaseName}${ext}`;
   const filePath = path.join(uploadDir, fileName);
 
   try {

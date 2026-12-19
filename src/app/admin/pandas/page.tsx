@@ -97,6 +97,11 @@ export default function AdminPandasPage() {
     sortOrder: "desc",
   });
   const [pandas, setPandas] = useState<AdminPanda[]>([]);
+  const [cities, setCities] = useState<string[]>([
+    "Puri",
+    "Bhubaneswar",
+    "Cuttack",
+  ]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshTick, setRefreshTick] = useState(0);
@@ -122,6 +127,17 @@ export default function AdminPandasPage() {
       toast.error("Failed to approve Panda");
     }
   }
+
+  useEffect(() => {
+    fetch("/api/masters")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.locations?.length) {
+          setCities(d.locations.map((l: { name: string }) => l.name));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -317,9 +333,11 @@ export default function AdminPandasPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Odisha Cities</SelectItem>
-              <SelectItem value="Puri">Puri</SelectItem>
-              <SelectItem value="Bhubaneswar">Bhubaneswar</SelectItem>
-              <SelectItem value="Cuttack">Cuttack</SelectItem>
+              {cities.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         }
