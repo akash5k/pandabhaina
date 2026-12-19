@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { MoveUploadFile } from "@/utils/upload";
+import { put } from "@vercel/blob";
+import { MoveUploadFile, prepareUploadFile } from "@/utils/upload";
 
 const ALLOWED_FOLDERS = new Set(["pandas"]);
 
@@ -14,6 +15,27 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Please select an image file." },
         { status: 400 }
+      );
+    }
+
+    const useVercelBlob = Boolean(
+      process.env.BLOB_READ_WRITE_TOKEN ||
+        process.env.BLOB_STORE_ID ||
+        process.env.VERCEL
+    );
+
+    if (useVercelBlob) {
+      const { fileName, buffer, contentType } = await prepareUploadFile(
+        file,
+        "image"
+      );
+      const blob = await put(`${folder}/${fileName}`, buffer, {
+        access: "public",
+        contentType,
+      });
+      return NextResponse.json(
+        { url: blob.url, fileName },
+        { status: 201 }
       );
     }
 

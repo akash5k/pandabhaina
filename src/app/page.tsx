@@ -246,7 +246,7 @@ export default function LandingPage() {
 
               <div className="relative max-w-2xl flex flex-col items-start gap-4">
                 <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-on-secondary/10 border border-gold-accent/40 font-label text-[12px] tracking-[1.2px] uppercase font-semibold text-tertiary-container">
-                  Panda registration opening soon
+                  Verified Pujari Network
                 </span>
 
                 <h2 className="font-headline text-[28px] leading-[34px] md:text-[40px] md:leading-[48px] font-semibold text-on-secondary text-balance">
@@ -254,8 +254,8 @@ export default function LandingPage() {
                 </h2>
 
                 <p className="font-body text-[17px] leading-[28px] text-on-secondary/85 text-pretty">
-                  Be part of Panda Bhaina. Panda registration and service
-                  listings will open at launch.
+                  Join Panda Bhaina to list your Vedic ceremonies, languages,
+                  and availability for devotees across Odisha.
                 </p>
 
                 <div className="pt-1">
